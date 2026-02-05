@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    /* Reset default margins and use a simple font */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5f5f5;
+    }
+
+    /* Main card that holds the calculator */
+    .calculator {
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 360px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: #333;
+      text-align: center;
+    }
+
+    /* Each input group has a label and input */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: #555;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #4a90d9;
+      box-shadow: 0 0 0 2px rgba(74, 144, 217, 0.2);
+    }
+
+    /* Calculate button */
+    button {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      background: #4a90d9;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    button:hover {
+      background: #3a7bc8;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* Results section - shown after calculation */
+    .results {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eee;
+    }
+
+    .results p {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .results .total {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #2c5aa0;
+      margin-top: 0.75rem;
+    }
+
+    /* Error message - shown when input is empty or negative */
+    .error-message {
+      color: #c00;
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+      min-height: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Wrapper for the calculator card -->
+  <div class="calculator">
+    <h1>Tip Calculator</h1>
+
+    <!-- Bill amount input -->
+    <div class="form-group">
+      <label for="bill">Bill amount ($)</label>
+      <input type="number" id="bill" placeholder="0.00" min="0" step="0.01" />
+    </div>
+
+    <!-- Tip percentage input -->
+    <div class="form-group">
+      <label for="tip">Tip percentage (%)</label>
+      <input type="number" id="tip" placeholder="15" min="0" max="100" step="0.5" />
+    </div>
+
+    <!-- Button that runs the calculation when clicked -->
+    <button type="button" id="calculate">Calculate</button>
+
+    <!-- Red error message shown when bill or tip is empty or negative -->
+    <p class="error-message" id="errorMessage" aria-live="polite"></p>
+
+    <!-- Area where we show tip and total (updated by JavaScript) -->
+    <div class="results" id="results">
+      <p><span>Tip amount:</span> <strong id="tipAmount">$0.00</strong></p>
+      <p class="total"><span>Total:</span> <strong id="totalAmount">$0.00</strong></p>
+    </div>
+  </div>
+
+  <script>
+    // Get references to the input fields and button (so we can read values and react to clicks)
+    var billInput = document.getElementById('bill');
+    var tipInput = document.getElementById('tip');
+    var calculateBtn = document.getElementById('calculate');
+    var tipAmountEl = document.getElementById('tipAmount');
+    var totalAmountEl = document.getElementById('totalAmount');
+    var errorMessageEl = document.getElementById('errorMessage');
+
+    // When the user clicks "Calculate", run this function
+    calculateBtn.addEventListener('click', function () {
+      // Clear any previous error message
+      errorMessageEl.textContent = '';
+
+      // Read the values (parseFloat returns NaN if empty or not a number)
+      var bill = parseFloat(billInput.value);
+      var tipPercent = parseFloat(tipInput.value);
+
+      // Check for empty or invalid (NaN)
+      var billEmpty = billInput.value.trim() === '' || isNaN(bill);
+      var tipEmpty = tipInput.value.trim() === '' || isNaN(tipPercent);
+
+      if (billEmpty || tipEmpty) {
+        errorMessageEl.textContent = 'Please enter both bill amount and tip percentage.';
+        return;
+      }
+
+      // Check for negative values
+      if (bill < 0 || tipPercent < 0) {
+        errorMessageEl.textContent = 'Bill and tip cannot be negative.';
+        return;
+      }
+
+      // Validation passed - calculate tip amount: bill * (percentage / 100)
+      var tipAmount = bill * (tipPercent / 100);
+
+      // Total = bill + tip
+      var total = bill + tipAmount;
+
+      // Show the results on the page, formatted as currency (2 decimal places)
+      tipAmountEl.textContent = '$' + tipAmount.toFixed(2);
+      totalAmountEl.textContent = '$' + total.toFixed(2);
+    });
+  </script>
+</body>
+</html>
